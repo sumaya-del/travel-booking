@@ -1,0 +1,40 @@
+{# Single traveler row; rendered server-side for edit/pre-fill, then managed
+   dynamically by app.js (add / remove / reindex). #}
+<div class="traveler-row card border mb-3">
+  <div class="card-body py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="mb-0 fw-bold text-primary">
+        <i class="bi bi-person me-1"></i>Traveler <span class="traveler-number">{{ loop.index if loop is defined else 1 }}</span>
+      </h6>
+      <button type="button" class="btn btn-sm btn-outline-danger btn-remove-traveler" title="Remove traveler">
+        <i class="bi bi-trash3 me-1"></i> Remove Traveler
+      </button>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-12">
+        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control {{ 'is-invalid' if errors.get('traveler_' ~ (loop.index if loop is defined else 1)) }}"
+               name="travelers[{{ loop.index0 if loop is defined else 0 }}][full_name]"
+               value="{{ traveler.full_name or '' }}" maxlength="120" placeholder="Full traveler name" required>
+        {% if errors.get('traveler_' ~ (loop.index if loop is defined else 1)) %}
+          <div class="invalid-feedback">{{ errors.get('traveler_' ~ (loop.index if loop is defined else 1)) }}</div>
+        {% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" class="form-control" name="travelers[{{ loop.index0 if loop is defined else 0 }}][phone]"
+               value="{{ traveler.phone or '' }}" maxlength="30" placeholder="Phone number">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Passport / ID Number</label>
+        <input type="text" class="form-control" name="travelers[{{ loop.index0 if loop is defined else 0 }}][passport_number]"
+               value="{{ traveler.passport_number or '' }}" maxlength="60" placeholder="Passport or national ID">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Date of Birth</label>
+        <input type="date" class="form-control" name="travelers[{{ loop.index0 if loop is defined else 0 }}][date_of_birth]"
+               value="{{ traveler.date_of_birth or '' }}">
+      </div>
+    </div>
+  </div>
+</div>

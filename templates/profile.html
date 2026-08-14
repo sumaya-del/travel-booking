@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — {{ app_name }}{% endblock %}
+
+{% block content %}
+{% if user %}
+  {# ---------------- Signed-in: real, editable profile ---------------- #}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1 fw-bold">Profile</h1>
+      <p class="text-secondary mb-0">Your account details. To save any change, enter your current password first.</p>
+    </div>
+    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger">
+      <i class="bi bi-box-arrow-right me-1"></i> Logout
+    </a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white">
+          <h2 class="h6 mb-0 fw-bold"><i class="bi bi-person-badge me-2 text-primary"></i>Account</h2>
+        </div>
+        <div class="card-body text-center py-4">
+          <div class="profile-avatar mx-auto mb-3">{{ user.full_name[:1]|upper }}</div>
+          <h3 class="h5 mb-1">{{ user.full_name }}</h3>
+          <p class="text-secondary mb-3">{{ user.email }}</p>
+          <span class="badge text-bg-success"><i class="bi bi-check-circle me-1"></i>Signed in</span>
+          <div class="d-grid gap-2 mt-4">
+            <span class="badge text-bg-light border py-2"><i class="bi bi-person-check me-1"></i>Role: {{ user.role_label }}</span>
+            <span class="badge text-bg-light border py-2"><i class="bi bi-calendar3 me-1"></i>Member since {{ (user.created_at or '')[:10] }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <form method="post" action="{{ url_for('customers.profile_update') }}" class="needs-validation" novalidate>
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-white">
+            <h2 class="h6 mb-0 fw-bold"><i class="bi bi-person-vcard me-2 text-primary"></i>Personal Details</h2>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="full_name" class="form-label">Full Name</label>
+                <input type="text" class="form-control {{ 'is-invalid' if errors.get('full_name') }}"
+                       id="full_name" name="full_name" value="{{ user.full_name }}" maxlength="120" required>
+                <div class="invalid-feedback">{{ errors.get('full_name') or 'Full name is required.' }}</div>
+              </div>
+              <div class="col-md-6">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" class="form-control {{ 'is-invalid' if errors.get('email') }}"
+                       id="email" name="email" value="{{ user.email }}" required>
+                <div class="invalid-feedback">{{ errors.get('email') or 'Enter a valid email address.' }}</div>
+              </div>
+              <div class="col-md-6">
+                <label for="phone" class="form-label">Phone Number</label>
+                <input type="tel" class="form-control" id="phone" name="phone"
+                       value="{{ user.phone }}" maxlength="30">
+              </div>
+              <div class="col-md-6">
+                <label for="role" class="form-label">Role</label>
+                <input type="text" class="form-control" value="{{ user.role_label }}" disabled>
+                <div class="form-text">Roles are managed when admin features connect.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-white">
+            <h2 class="h6 mb-0 fw-bold"><i class="bi bi-shield-check me-2 text-primary"></i>Security</h2>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="current_password" class="form-label">Current Password <span class="text-danger">*</span></label>
+                <input type="password" class="form-control {{ 'is-invalid' if errors.get('current_password') }}"
+                       id="current_password" name="current_password" placeholder="Required to save" required>
+                <div class="invalid-feedback">{{ errors.get('current_password') or 'Enter your current password to save changes.' }}</div>
+              </div>
+              <div class="col-md-6">
+                <label for="new_password" class="form-label">New Password (optional)</label>
+                <input type="password" class="form-control {{ 'is-invalid' if errors.get('new_password') }}"
+                       id="new_password" name="new_password" minlength="6" placeholder="Leave blank to keep current">
+                <div class="invalid-feedback">{{ errors.get('new_password') or 'New password must be at least 6 characters.' }}</div>
+              </div>
+              <div class="col-md-6">
+                <label for="confirm_password" class="form-label">Confirm New Password</label>
+                <input type="password" class="form-control {{ 'is-invalid' if errors.get('confirm_password') }}"
+                       id="confirm_password" name="confirm_password" minlength="6">
+                <div class="invalid-feedback">{{ errors.get('confirm_password') or 'Passwords must match.' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-white">
+            <h2 class="h6 mb-0 fw-bold"><i class="bi bi-sliders me-2 text-primary"></i>Preferences</h2>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">Language</label>
+                <select class="form-select" disabled><option selected>English</option></select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Currency</label>
+                <select class="form-select" disabled><option selected>{{ currency_symbol }}</option></select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Timezone</label>
+                <select class="form-select" disabled><option selected>Not set</option></select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-check-lg me-1"></i> Save Changes
+          </button>
+          <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+{% else %}
+  {# ---------------- Guest: professional sign-in prompt ---------------- #}
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <h1 class="h3 mb-4 fw-bold">Profile</h1>
+
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body text-center py-5">
+          <div class="profile-avatar mx-auto mb-3"><i class="bi bi-person"></i></div>
+          <h2 class="h5 mb-1">You are browsing as a guest</h2>
+          <p class="text-secondary mb-4">Sign in to view and edit your profile, or create an account.</p>
+          <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary px-4">
+              <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+            </a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary px-4">
+              <i class="bi bi-person-plus me-1"></i> Create Account
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-primary d-flex align-items-start gap-3 shadow-sm border-0" role="alert">
+        <i class="bi bi-shield-lock fs-4 mt-1"></i>
+        <div>
+          <strong>What signing in gives you.</strong> A personal profile you can edit
+          (name, email, phone, password). Admin roles and deeper access arrive when
+          Supabase Auth is connected in the next stage.
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

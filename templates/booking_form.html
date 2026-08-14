@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Add' }} Booking — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% if mode == 'edit' %}{{ url_for('bookings.booking_detail', booking_id=booking_id) }}{% else %}{{ url_for('bookings.list_bookings') }}{% endif %}"
+     class="text-decoration-none text-secondary small">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+  <h1 class="h3 mt-1 mb-0 fw-bold">{{ 'Edit Booking' if mode == 'edit' else 'Add Booking' }}</h1>
+  <p class="text-secondary mb-0 mt-1">
+    {% if mode == 'edit' %}Editing {{ booking_ref }}{% endif %} — one booking can contain many travelers.
+  </p>
+</div>
+
+<form method="post" id="bookingForm" class="needs-validation" novalidate
+      data-mode="{{ mode }}">
+  <div class="row g-4">
+    <!-- Booking details -->
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0 fw-bold"><i class="bi bi-globe2 me-2 text-primary"></i>Booking Details</h2>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="customer_name" class="form-label">Contact Person <span class="text-danger">*</span></label>
+              <input type="text" class="form-control {{ 'is-invalid' if errors.get('customer_name') }}"
+                     id="customer_name" name="customer_name" value="{{ booking.customer_name or '' }}"
+                     placeholder="e.g. Ahmed Ali" maxlength="120" required>
+              <div class="invalid-feedback">{{ errors.get('customer_name') or 'Contact person name is required.' }}</div>
+            </div>
+            <div class="col-md-6">
+              <label for="customer_phone" class="form-label">Contact Phone</label>
+              <input type="tel" class="form-control" id="customer_phone" name="customer_phone"
+                     value="{{ booking.customer_phone or '' }}" maxlength="30"
+                     placeholder="e.g. +234 800 000 0000">
+            </div>
+            <div class="col-md-6">
+              <label for="customer_email" class="form-label">Contact Email</label>
+              <input type="email" class="form-control" id="customer_email" name="customer_email"
+                     value="{{ booking.customer_email or '' }}" maxlength="120"
+                     placeholder="e.g. ahmed@example.com">
+            </div>
+            <div class="col-md-6">
+              <label for="destination" class="form-label">Destination <span class="text-danger">*</span></label>
+              <input type="text" class="form-control {{ 'is-invalid' if errors.get('destination') }}"
+                     id="destination" name="destination" value="{{ booking.destination or '' }}"
+                     placeholder="e.g. Dubai" maxlength="120" required>
+              <div class="invalid-feedback">{{ errors.get('destination') or 'Destination is required.' }}</div>
+            </div>
+            <div class="col-md-6">
+              <label for="trip_type" class="form-label">Trip Type <span class="text-danger">*</span></label>
+              <select class="form-select {{ 'is-invalid' if errors.get('trip_type') }}" id="trip_type" name="trip_type" required>
+                {% for value in trip_types %}
+                <option value="{{ value }}" {{ 'selected' if booking.trip_type == value }}>
+                  {{ 'Round-trip' if value == 'round-trip' else 'One-way' }}
+                </option>
+                {% endfor %}
+              </select>
+              <div class="invalid-feedback">{{ errors.get('trip_type') or 'Trip type is required.' }}</div>
+            </div>
+            <div class="col-md-6">
+              <label for="departure_date" class="form-label">Departure Date <span class="text-danger">*</span></label>
+              <input type="date" class="form-control {{ 'is-invalid' if errors.get('departure_date') }}"
+                     id="departure_date" name="departure_date" value="{{ booking.departure_date or '' }}" required>
+              <div class="invalid-feedback">{{ errors.get('departure_date') or 'Departure date is required.' }}</div>
+            </div>
+            <div class="col-md-6">
+              <label for="return_date" class="form-label">
+                Return Date
+                <span class="return-required d-none text-danger">*</span>
+              </label>
+              <input type="date" class="form-control {{ 'is-invalid' if errors.get('return_date') }}"
+                     id="return_date" name="return_date" value="{{ booking.return_date or '' }}">
+              <div class="invalid-feedback">{{ errors.get('return_date') or 'Return date is required for round-trip and cannot be before departure.' }}</div>
+            </div>
+            <div class="col-md-6">
+              <label for="price_per_traveler" class="form-label">Price per Traveler ({{ currency_symbol }}) <span class="text-danger">*</span></label>
+              <input type="number" class="form-control {{ 'is-invalid' if errors.get('price_per_traveler') }}"
+                     id="price_per_traveler" name="price_per_traveler" min="0" step="0.01"
+                     value="{{ '%.2f'|format(booking.price_per_traveler) if booking.price_per_traveler is not none else '' }}"
+                     placeholder="0.00" required>
+              <div class="invalid-feedback">{{ errors.get('price_per_traveler') or 'Price must be zero or greater.' }}</div>
+            </div>
+            {% if mode == 'edit' %}
+            <div class="col-md-6">
+              <label for="status" class="form-label">Status</label>
+              <select class="form-select {{ 'is-invalid' if errors.get('status') }}" id="status" name="status">
+                {% for value in statuses %}
+                <option value="{{ value }}" {{ 'selected' if booking.status == value }}>
+                  {{ value|capitalize }}
+                </option>
+                {% endfor %}
+              </select>
+              {% if errors.get('status') %}
+                <div class="invalid-feedback">{{ errors.get('status') }}</div>
+              {% endif %}
+            </div>
+            {% else %}
+            <div class="col-md-6">
+              <label for="status" class="form-label">Status</label>
+              <input type="text" class="form-control" value="Pending" disabled>
+              <div class="form-text">New bookings are created as <strong>Pending</strong>.</div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Travelers -->
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white">
+          <div class="row align-items-center">
+            <div class="col">
+              <h2 class="h5 mb-0 fw-bold"><i class="bi bi-people me-2 text-primary"></i>Travelers</h2>
+            </div>
+            <div class="col-auto">
+              <span class="badge text-bg-primary traveler-count-badge">1 Traveler</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-body" id="travelersContainer">
+          {% if errors.get('travelers') %}
+            <div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-circle me-1"></i>{{ errors.get('travelers') }}</div>
+          {% endif %}
+          {% for traveler in travelers %}
+            {% include "_traveler_row.html" with context %}
+          {% endfor %}
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-center">
+          <button type="button" class="btn btn-outline-primary w-100" id="btnAddTraveler">
+            <i class="bi bi-person-plus me-1"></i> Add Traveler
+          </button>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-secondary">Number of Travelers</span>
+            <span class="fw-bold" id="travelerCount">0</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-secondary">Price per Traveler</span>
+            <span class="fw-bold" id="displayPrice">{{ currency_symbol }}0.00</span>
+          </div>
+          <hr class="my-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="h6 mb-0">Total Price</span>
+            <span class="h5 mb-0 fw-bold text-primary" id="totalPrice">{{ currency_symbol }}0.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mt-2">
+    <button type="submit" class="btn btn-primary px-4">
+      <i class="bi bi-check-lg me-1"></i>
+      {{ 'Save Changes' if mode == 'edit' else 'Create Booking' }}
+    </button>
+    <a href="{% if mode == 'edit' %}{{ url_for('bookings.booking_detail', booking_id=booking_id) }}{% else %}{{ url_for('bookings.list_bookings') }}{% endif %}"
+       class="btn btn-outline-secondary px-4">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} — Welcome{% endblock %}
+
+{% block content %}
+<div class="hero-section py-5">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-7">
+      <span class="badge bg-primary-subtle text-primary-emphasis mb-3 px-3 py-2 rounded-pill">
+        <i class="bi bi-airplane me-1"></i> Professional booking management
+      </span>
+      <h1 class="display-5 fw-bold mb-3">{{ app_name }}</h1>
+      <p class="lead text-secondary mb-4">{{ app_tagline }}</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-primary btn-lg px-4">
+          <i class="bi bi-rocket-takeoff me-2"></i>Get Started
+        </a>
+        <a href="{{ url_for('bookings.list_bookings') }}" class="btn btn-outline-primary btn-lg px-4">
+          <i class="bi bi-calendar-check me-2"></i>View Bookings
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="hero-card card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-3">What you can do</h5>
+          <ul class="list-unstyled mb-0 feature-list">
+            <li><i class="bi bi-person-plus text-primary"></i> Create bookings for 1 person or groups of 50+</li>
+            <li><i class="bi bi-list-ul text-primary"></i> Add, edit, and remove every traveler in a booking</li>
+            <li><i class="bi bi-calculator text-primary"></i> Automatic traveler count and total price</li>
+            <li><i class="bi bi-search text-primary"></i> Search by destination, traveler, ID, or status</li>
+            <li><i class="bi bi-graph-up-arrow text-primary"></i> Live dashboard of real booking statistics</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

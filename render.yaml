@@ -1,0 +1,27 @@
+# Render.com blueprint — deploys this repo as a Python web service.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# After connecting the GitHub repo on Render, set the two secret env vars in
+# the dashboard (or Render will prompt when this blueprint is applied):
+#   SUPABASE_URL         -> e.g. https://<ref>.supabase.co
+#   SUPABASE_ANON_KEY    -> Project Settings > API
+#   SECRET_KEY           -> any long random string
+services:
+  - type: web
+    name: travel-booking-management-system
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /
+    plan: free
+    envVars:
+      - key: STORAGE_BACKEND
+        value: auto
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SECRET_KEY
+        sync: false

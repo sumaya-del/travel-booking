@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1 fw-bold">Dashboard</h1>
+    <p class="text-secondary mb-0">Live overview of your travel bookings.</p>
+  </div>
+  <a href="{{ url_for('bookings.add_booking') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i> New Booking
+  </a>
+</div>
+
+{% if stats.total_bookings == 0 %}
+  <div class="text-center py-5">
+    <div class="empty-state mx-auto">
+      <i class="bi bi-calendar-x display-3 text-secondary"></i>
+      <h2 class="h4 mt-3">No bookings yet</h2>
+      <p class="text-secondary">Your dashboard is empty. Create your first booking to see live statistics here.</p>
+      <a href="{{ url_for('bookings.add_booking') }}" class="btn btn-primary mt-2">
+        <i class="bi bi-plus-circle me-1"></i> Create your first booking
+      </a>
+    </div>
+  </div>
+{% else %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-calendar-check"></i></div>
+          <div class="stat-value">{{ stats.total_bookings }}</div>
+          <div class="stat-label">Total Bookings</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-people"></i></div>
+          <div class="stat-value">{{ stats.total_travelers }}</div>
+          <div class="stat-label">Total Travelers</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></div>
+          <div class="stat-value">{{ stats.pending }}</div>
+          <div class="stat-label">Pending</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-patch-check"></i></div>
+          <div class="stat-value">{{ stats.confirmed }}</div>
+          <div class="stat-label">Confirmed</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-x-octagon"></i></div>
+          <div class="stat-value">{{ stats.cancelled }}</div>
+          <div class="stat-label">Cancelled</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-cash-stack"></i></div>
+          <div class="stat-value">{{ stats.revenue|currency }}</div>
+          <div class="stat-label">Total Revenue</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <h2 class="h5 mb-0 fw-bold">Recent Bookings</h2>
+      <a href="{{ url_for('bookings.list_bookings') }}" class="btn btn-sm btn-outline-primary">View all</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Destination</th>
+            <th>Travelers</th>
+            <th>Departure</th>
+            <th>Return</th>
+            <th>Price</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in bookings %}
+          <tr>
+            <td class="fw-semibold">{{ booking.destination }}</td>
+            <td><i class="bi bi-person me-1 text-secondary"></i>{{ booking.number_of_travelers }} Traveler{{ 's' if booking.number_of_travelers != 1 }}</td>
+            <td>{{ booking.departure_date }}</td>
+            <td>{{ booking.return_date or '—' }}</td>
+            <td>{{ booking.total_price|currency }}</td>
+            <td><span class="badge text-bg-{{ booking.status|status_color }}">{{ booking.status_label }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

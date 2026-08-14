@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Search — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 mb-1 fw-bold">Search Bookings</h1>
+  <p class="text-secondary mb-0">Find bookings by destination, traveler name, booking ID, status, trip type, or departure range.</p>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" action="{{ url_for('bookings.search') }}" class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="q" class="form-label">Search</label>
+        <input type="text" class="form-control" id="q" name="q" value="{{ criteria.q }}"
+               placeholder="Destination, traveler name, or Booking ID">
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="status" class="form-label">Status</label>
+        <select class="form-select" id="status" name="status">
+          <option value="">All statuses</option>
+          {% for value in statuses %}
+          <option value="{{ value }}" {{ 'selected' if criteria.status == value }}>{{ value|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="trip_type" class="form-label">Trip Type</label>
+        <select class="form-select" id="trip_type" name="trip_type">
+          <option value="">All types</option>
+          <option value="one-way" {{ 'selected' if criteria.trip_type == 'one-way' }}>One-way</option>
+          <option value="round-trip" {{ 'selected' if criteria.trip_type == 'round-trip' }}>Round-trip</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="departure_from" class="form-label">Departure From</label>
+        <input type="date" class="form-control" id="departure_from" name="departure_from" value="{{ criteria.departure_from }}">
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="departure_to" class="form-label">Departure To</label>
+        <input type="date" class="form-control" id="departure_to" name="departure_to" value="{{ criteria.departure_to }}">
+      </div>
+      <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-search me-1"></i> Search
+        </button>
+        <a href="{{ url_for('bookings.search') }}" class="btn btn-outline-secondary">Clear</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if has_criteria %}
+  <div class="mb-3 text-secondary">
+    <i class="bi bi-funnel me-1"></i>
+    {{ results|length }} result{{ 's' if results|length != 1 }} found.
+  </div>
+
+  {% if results %}
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Booking ID</th>
+            <th>Destination</th>
+            <th>Departure</th>
+            <th>Trip Type</th>
+            <th>Travelers</th>
+            <th class="text-end">Total Price</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in results %}
+          <tr>
+            <td><a href="{{ url_for('bookings.booking_detail', booking_id=booking.id) }}" class="fw-semibold text-decoration-none">{{ booking.booking_ref }}</a></td>
+            <td>{{ booking.destination }}</td>
+            <td>{{ booking.departure_date }}</td>
+            <td>{{ booking.trip_type_label }}</td>
+            <td><i class="bi bi-person me-1 text-secondary"></i>{{ booking.number_of_travelers }}</td>
+            <td class="text-end fw-semibold">{{ booking.total_price|currency }}</td>
+            <td><span class="badge text-bg-{{ booking.status|status_color }}">{{ booking.status_label }}</span></td>
+            <td class="text-end">
+              <a href="{{ url_for('bookings.booking_detail', booking_id=booking.id) }}"
+                 class="btn btn-sm btn-outline-secondary" title="View"><i class="bi bi-eye"></i></a>
+              <a href="{{ url_for('bookings.edit_booking', booking_id=booking.id) }}"
+                 class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil-square"></i></a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <div class="empty-state mx-auto">
+      <i class="bi bi-search display-3 text-secondary"></i>
+      <h2 class="h4 mt-3">No matching bookings</h2>
+      <p class="text-secondary">Try adjusting your search criteria.</p>
+    </div>
+  </div>
+  {% endif %}
+{% else %}
+  <div class="text-center py-5">
+    <div class="empty-state mx-auto">
+      <i class="bi bi-search display-3 text-secondary"></i>
+      <h2 class="h4 mt-3">Search all bookings</h2>
+      <p class="text-secondary">Use the fields above to narrow down your bookings.</p>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
