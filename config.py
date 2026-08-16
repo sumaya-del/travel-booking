@@ -35,6 +35,13 @@ class Config:
     # "sqlite" / "supabase" = force a backend (used by tests).
     STORAGE_BACKEND = os.environ.get("STORAGE_BACKEND", "auto").lower()
 
+    # --- Single demo account ------------------------------------------------
+    # The system intentionally allows exactly ONE user account. Registration is
+    # disabled and the app enforces this account at startup (see app.py).
+    DEMO_EMAIL = os.environ.get("DEMO_EMAIL", "demo@gnail.com")
+    DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "demo12345")
+    DEMO_FULL_NAME = os.environ.get("DEMO_FULL_NAME", "Demo User")
+
     CURRENCY_SYMBOL = os.environ.get("CURRENCY_SYMBOL", "$")
     DATE_DISPLAY_FORMAT = "%b %d, %Y"
 

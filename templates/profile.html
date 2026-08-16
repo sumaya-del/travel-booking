@@ -138,13 +138,10 @@
         <div class="card-body text-center py-5">
           <div class="profile-avatar mx-auto mb-3"><i class="bi bi-person"></i></div>
           <h2 class="h5 mb-1">You are browsing as a guest</h2>
-          <p class="text-secondary mb-4">Sign in to view and edit your profile, or create an account.</p>
+          <p class="text-secondary mb-4">Sign in to view and edit your profile.</p>
           <div class="d-flex justify-content-center gap-2 flex-wrap">
             <a href="{{ url_for('auth.login') }}" class="btn btn-primary px-4">
               <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
-            </a>
-            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary px-4">
-              <i class="bi bi-person-plus me-1"></i> Create Account
             </a>
           </div>
         </div>
@@ -153,9 +150,8 @@
       <div class="alert alert-primary d-flex align-items-start gap-3 shadow-sm border-0" role="alert">
         <i class="bi bi-shield-lock fs-4 mt-1"></i>
         <div>
-          <strong>What signing in gives you.</strong> A personal profile you can edit
-          (name, email, phone, password). Admin roles and deeper access arrive when
-          Supabase Auth is connected in the next stage.
+          <strong>Single-account access.</strong> This system is secured for one demo
+          account. Sign in to view and edit the profile.
         </div>
       </div>
     </div>

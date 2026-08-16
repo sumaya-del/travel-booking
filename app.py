@@ -16,6 +16,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from flask import Flask, render_template
+from werkzeug.security import generate_password_hash
 
 from config import Config
 from storage import build_storage
@@ -23,6 +24,45 @@ from routes.auth import auth_bp
 from routes.dashboard import dashboard_bp
 from routes.bookings import bookings_bp
 from routes.customers import customers_bp
+
+
+def _ensure_demo_account(app) -> None:
+    """Enforce the single demo account (no sign-ups allowed).
+
+    Registration is disabled; this keeps the users table in exactly the state
+    required by the product: one account with the configured credentials.
+    """
+    storage = app.storage
+    email = app.config["DEMO_EMAIL"].lower()
+    password_hash = generate_password_hash(app.config["DEMO_PASSWORD"])
+
+    try:
+        # Only the single demo account is permitted — drop anything else.
+        for user in storage.get_all_users():
+            if user.email.lower() != email:
+                storage.delete_user(user.id)
+
+        demo = storage.get_user_by_email(email)
+        if demo is None:
+            storage.create_user(
+                full_name=app.config["DEMO_FULL_NAME"],
+                email=email,
+                phone="",
+                password_hash=password_hash,
+            )
+        else:
+            # Keep the configured login credentials authoritative every start.
+            demo.full_name = app.config["DEMO_FULL_NAME"]
+            demo.phone = ""
+            demo.password_hash = password_hash
+            storage.update_user(demo)
+    except Exception:
+        # Never take the app down because the account sync failed; the routes
+        # surface the real storage error (e.g. missing Supabase tables) anyway.
+        app.logger.warning(
+            "Could not synchronize the demo account.",
+            exc_info=True,
+        )
 
 
 def create_app(config_class=Config) -> Flask:
@@ -36,6 +76,9 @@ def create_app(config_class=Config) -> Flask:
 
     # The storage layer is behind an interface; swap implementations here.
     app.storage = build_storage(app)
+
+    # Enforce the single demo account (registration is disabled).
+    _ensure_demo_account(app)
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)

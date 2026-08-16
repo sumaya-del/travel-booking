@@ -12,7 +12,9 @@ Manage travel bookings, travelers, destinations, dates, and payments in one orga
 
 - **Dashboard** with live statistics computed from real stored data:
   - Total bookings, total travelers, pending / confirmed / cancelled counts, total revenue
-  - Recent bookings table (destination, travelers, departure, return, price, status)
+  - **Bookings by Status** — donut + bars that update from the real bookings
+  - **Top Destinations** — automatically ranked from the actual booking records
+  - Recent bookings table (booking ID, destination, travelers, dates, trip type, price, status)
   - Professional empty state when there is no data
 - **Complete CRUD** for bookings:
   - Create, view, edit, delete
@@ -23,9 +25,12 @@ Manage travel bookings, travelers, destinations, dates, and payments in one orga
   - Traveler count and **total price = price per traveler × travelers** update automatically
 - **Search & filters**: destination, traveler name, booking ID, status, trip type, and departure date range — all against real stored data
 - **Customers page**: contact/phone/email information derived from real bookings
-- **User accounts**: local sign in / create account (hashed passwords, Flask sessions);
-  signed-in users can edit their profile — name, email, phone, and password —
-  while guests see the standard read-only view
+- **User accounts**: exactly **one** login account — `demo@gnail.com` / `demo12345`
+  (configured in `config.py`). Sign-up/registration is disabled and the app
+  enforces the single account at startup. Signed-in users can edit their profile
+  (name, email, phone, password) while guests see the standard read-only view
+- **Demo data**: `python seed.py --reset` loads **12 customers and 16 bookings**
+  (Dubai ×5, London ×4, Istanbul ×3, New York ×2, Maldives ×2)
 - **Server-side and client-side validation** (dates, required fields, prices, traveler names)
 - **Flash messages** for every success and error
 - Trip types: **One-way** / **Round-trip**; statuses: **Pending** / **Confirmed** / **Cancelled** (new bookings start **Pending**)
@@ -77,7 +82,11 @@ travel_booking/
 │
 └── static/
     ├── css/style.css         # Custom styles
-    ├── js/app.js             # Dynamic travelers, totals, validation
+    ├── js/app.js             # Dynamic travelers, totals, validation, sidebar
+    ├── img/travel-backdrop.svg  # Airplane/tropical scene behind the left menu
+    ├── img/app-icon.svg/.png    # Installable-app icons (PWA)
+    ├── manifest.json            # Web app manifest (installable on mobile)
+    ├── sw.js                    # Service worker (offline shell, PWA)
     └── vendor/               # Locally vendored Bootstrap 5 + Bootstrap Icons
 ```
 
@@ -111,7 +120,11 @@ python app.py
 
 Open <http://127.0.0.1:5000> in your browser.
 
-The application starts **empty** — no sample or fake bookings. Create bookings through the interface.
+Sign in with the single demo account (`demo@gnail.com` / `demo12345`), which the
+application creates automatically on first run. No other account can be created.
+On a fresh SQLite database the booking data starts empty until you run
+`python seed.py --reset` (loads 12 customers + 16 bookings) or create bookings
+through the UI.
 
 ### Deployment with gunicorn
 

@@ -427,3 +427,18 @@ class SupabaseStorage(BookingStorage):
         ).eq("id", user.id).execute()
         user.updated_at = updated_at
         return user
+
+    @_translate_error
+    def get_all_users(self) -> list:
+        rows = (
+            self.client.table("users")
+            .select("*")
+            .order("id")
+            .execute()
+            .data
+        )
+        return [self._row_to_user(row) for row in rows]
+
+    @_translate_error
+    def delete_user(self, user_id) -> None:
+        self.client.table("users").delete().eq("id", user_id).execute()

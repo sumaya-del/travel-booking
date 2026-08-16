@@ -240,6 +240,49 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Mobile sidebar toggle                                               */
+  /* ------------------------------------------------------------------ */
+  function initSidebarToggle() {
+    const shell = document.body;
+    const toggle = document.getElementById('sidebarToggle');
+    const overlay = document.getElementById('sidebarOverlay');
+    const open = function () {
+      shell.classList.add('sidebar-open');
+      if (toggle) toggle.setAttribute('aria-expanded', 'true');
+    };
+    const close = function () {
+      shell.classList.remove('sidebar-open');
+      if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    };
+
+    if (toggle) toggle.addEventListener('click', function () {
+      shell.classList.contains('sidebar-open') ? close() : open();
+    });
+    if (overlay) overlay.addEventListener('click', close);
+
+    // Close the drawer after navigating.
+    document.querySelectorAll('.app-sidebar a').forEach(function (link) {
+      link.addEventListener('click', close);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Installable app (service worker registration)                      */
+  /* ------------------------------------------------------------------ */
+  function initPwa() {
+    if (!('serviceWorker' in navigator)) return;
+    const host = window.location.hostname;
+    const secure = window.location.protocol === 'https:'
+      || host === 'localhost' || host === '127.0.0.1';
+    if (!secure) return; // service workers need HTTPS (or localhost)
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {
+        // Non-fatal: the app still works as a normal website.
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Bootstrap widgets                                                   */
   /* ------------------------------------------------------------------ */
   function initTooltips() {
@@ -255,5 +298,7 @@
     initTooltips();
     initDeleteModals();
     initBookingForm();
+    initSidebarToggle();
+    initPwa();
   });
 })();

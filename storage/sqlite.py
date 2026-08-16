@@ -425,3 +425,14 @@ class SqliteStorage(BookingStorage):
             )
             user.updated_at = updated_at
         return user
+
+    def get_all_users(self) -> list:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM users ORDER BY id"
+            ).fetchall()
+            return [self._row_to_user(row) for row in rows]
+
+    def delete_user(self, user_id) -> None:
+        with self._connect() as conn:
+            conn.execute("DELETE FROM users WHERE id = ?", (user_id,))

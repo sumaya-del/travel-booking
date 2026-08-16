@@ -75,3 +75,11 @@ class BookingStorage(ABC):
     @abstractmethod
     def update_user(self, user):
         """Persist changes to a user account. Returns the updated user."""
+
+    @abstractmethod
+    def get_all_users(self):
+        """Return every user account, ordered oldest first."""
+
+    @abstractmethod
+    def delete_user(self, user_id):
+        """Permanently remove a user account by id."""

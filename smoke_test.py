@@ -40,7 +40,8 @@ class SmokeTestCase(unittest.TestCase):
     # ---- page rendering ---------------------------------------------------
     def test_pages_render(self):
         for url in ["/", "/dashboard", "/bookings", "/bookings/add", "/search",
-                    "/customers", "/profile", "/nonexistent"]:
+                    "/customers", "/profile", "/sw.js", "/manifest.webmanifest",
+                    "/nonexistent"]:
             resp = self.client.get(url)
             if url == "/nonexistent":
                 self.assertEqual(resp.status_code, 404)
@@ -182,37 +183,45 @@ class SmokeTestCase(unittest.TestCase):
         resp = self.client.post("/bookings/999/delete")
         self.assertEqual(resp.status_code, 404)
 
-    # ---- authentication ----------------------------------------------------
-    def test_register_login_logout(self):
-        resp = self.client.post("/register", data={
-            "full_name": "Jane Doe",
-            "email": "jane@example.com",
-            "phone": "+1 555 0100",
-            "password": "secret123",
-            "confirm_password": "secret123",
-        }, follow_redirects=True)
-        self.assertIn(b"Account created. Welcome, Jane Doe!", resp.data)
-        self.assertIn(b"Signed in", resp.data)
-        self.assertIn(b"jane@example.com", resp.data)
+    # ---- authentication (single demo account; registration disabled) ------
+    def test_register_disabled(self):
+        resp = self.client.get("/register")
+        self.assertEqual(resp.status_code, 404)
 
-        # Profile update allowed with correct current password
+    def test_single_demo_account_enforced(self):
+        users = self.app.storage.get_all_users()
+        self.assertEqual(len(users), 1)
+        self.assertEqual(users[0].email.lower(), "demo@gnail.com")
+
+    def test_demo_login_logout(self):
+        resp = self.client.post("/login", data={
+            "email": "demo@gnail.com",
+            "password": "demo12345",
+        }, follow_redirects=True)
+        self.assertIn(b"Welcome back, Demo User!", resp.data)
+        self.assertIn(b"Signed in", resp.data)
+
+        # Profile shows the demo account
+        resp = self.client.get("/profile")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn(b"Demo User", resp.data)
+
+        # Profile update allowed with the correct current password
         resp = self.client.post("/profile/update", data={
-            "full_name": "Jane Q. Doe",
-            "email": "jane.q@example.com",
-            "phone": "+1 555 0199",
-            "current_password": "secret123",
+            "full_name": "Demo User",
+            "email": "demo@gnail.com",
+            "phone": "+1 555 0100",
+            "current_password": "demo12345",
             "new_password": "",
             "confirm_password": "",
         }, follow_redirects=True)
         self.assertIn(b"Profile updated successfully.", resp.data)
-        self.assertIn(b"Jane Q. Doe", resp.data)
-        self.assertIn(b"jane.q@example.com", resp.data)
-        self.assertNotIn(b"secret123", resp.data)
+        self.assertNotIn(b"demo12345", resp.data)
 
         # Wrong current password is rejected
         resp = self.client.post("/profile/update", data={
-            "full_name": "Jane Q. Doe",
-            "email": "jane.q@example.com",
+            "full_name": "Demo User",
+            "email": "demo@gnail.com",
             "phone": "",
             "current_password": "wrongpass",
             "new_password": "",
@@ -233,20 +242,19 @@ class SmokeTestCase(unittest.TestCase):
         }, follow_redirects=True)
         self.assertIn(b"Invalid email or password.", resp.data)
 
-    def test_wrong_password_cannot_edit_profile(self):
-        self.client.post("/register", data={
-            "full_name": "Sam Lee",
-            "email": "sam@example.com",
-            "password": "secret123",
-            "confirm_password": "secret123",
+    def test_demo_password_rejected_when_invalid(self):
+        resp = self.client.post("/login", data={
+            "email": "demo@gnail.com",
+            "password": "wrong-pass",
         }, follow_redirects=True)
-        # Profile update requires a valid session
-        self.client.get("/logout")
+        self.assertIn(b"Invalid email or password.", resp.data)
+
+    def test_guest_cannot_edit_profile(self):
         resp = self.client.post("/profile/update", data={
-            "full_name": "Sam Lee",
-            "email": "sam@example.com",
+            "full_name": "Hacker",
+            "email": "hacker@example.com",
             "phone": "",
-            "current_password": "secret123",
+            "current_password": "x",
             "new_password": "",
             "confirm_password": "",
         }, follow_redirects=True)
