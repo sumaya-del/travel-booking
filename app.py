@@ -125,6 +125,19 @@ def register_template_helpers(app: Flask) -> None:
             "cancelled": "danger",
         }.get(status, "secondary")
 
+    @app.template_filter("js_str")
+    def js_str(value):
+        """Escape a value so it is safe inside a JS string embedded in an
+        HTML attribute (e.g. onsubmit confirm messages)."""
+        text = str(value or "")
+        return (
+            text.replace("\\", "\\u005c")
+            .replace("'", "\\u0027")
+            .replace('"', "\\u0022")
+            .replace("\n", " ")
+            .replace("\r", " ")
+        )
+
 
 def register_error_handlers(app: Flask) -> None:
     @app.errorhandler(404)

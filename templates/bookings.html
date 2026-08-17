@@ -57,42 +57,20 @@
                  class="btn btn-outline-primary" title="Edit" data-bs-toggle="tooltip">
                 <i class="bi bi-pencil-square"></i>
               </a>
-              <button type="button" class="btn btn-outline-danger"
-                      data-bs-toggle="modal" data-bs-target="#deleteBookingModal"
-                      data-booking-id="{{ booking.id }}"
-                      data-booking-ref="{{ booking.booking_ref }}"
-                      title="Delete">
-                <i class="bi bi-trash"></i>
-              </button>
+              <form method="post"
+                    action="{{ url_for('bookings.delete_booking', booking_id=booking.id) }}"
+                    class="d-inline"
+                    onsubmit="return confirm('Delete booking {{ booking.booking_ref }} and all its travelers? This cannot be undone.');">
+                <button type="submit" class="btn btn-outline-danger" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
             </div>
           </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
-  </div>
-</div>
-
-<div class="modal fade" id="deleteBookingModal" tabindex="-1" aria-labelledby="deleteBookingModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="deleteBookingModalLabel"><i class="bi bi-trash me-2 text-danger"></i>Delete Booking</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <p class="mb-2">Are you sure you want to delete this booking?</p>
-        <p class="mb-0 text-secondary">This will permanently remove the booking
-          <strong class="booking-ref-label"></strong> and <strong>all travelers</strong>
-          belonging to it. This action cannot be undone.</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <form method="post" class="d-inline delete-booking-form">
-          <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Delete Booking</button>
-        </form>
-      </div>
-    </div>
   </div>
 </div>
 {% else %}

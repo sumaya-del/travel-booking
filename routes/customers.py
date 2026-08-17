@@ -33,6 +33,28 @@ def customers():
     return render_template("customers.html", customers=customers_list)
 
 
+@customers_bp.route("/customers/delete", methods=["POST"])
+def delete_customer():
+    name = (request.form.get("customer_name") or "").strip()
+    phone = (request.form.get("customer_phone") or "").strip()
+    email = (request.form.get("customer_email") or "").strip()
+
+    if not name:
+        flash("Could not delete the customer: name is missing.", "danger")
+        return redirect(url_for("customers.customers"))
+
+    count = current_app.storage.delete_customer(name, phone, email)
+    if count:
+        flash(
+            f"Customer {name}'s {count} booking{'s' if count != 1 else ''} "
+            f"were deleted.",
+            "success",
+        )
+    else:
+        flash(f"No bookings found for customer {name}.", "warning")
+    return redirect(url_for("customers.customers"))
+
+
 @customers_bp.route("/profile")
 def profile():
     user_id = session.get("user_id")

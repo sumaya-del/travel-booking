@@ -59,6 +59,12 @@ class BookingStorage(ABC):
         """Return deduplicated customer/contact information derived from
         real bookings. No fake data is ever generated here."""
 
+    @abstractmethod
+    def delete_customer(self, customer_name, customer_phone, customer_email):
+        """Delete every booking (and its travelers) that belongs to the
+        customer identified by the given name, phone, and email.
+        Returns the number of bookings deleted."""
+
     # -- authentication ------------------------------------------------------
     @abstractmethod
     def create_user(self, full_name, email, phone, password_hash):

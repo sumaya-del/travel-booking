@@ -183,6 +183,60 @@ class SmokeTestCase(unittest.TestCase):
         resp = self.client.post("/bookings/999/delete")
         self.assertEqual(resp.status_code, 404)
 
+    # ---- customer deletion -------------------------------------------------
+    def test_delete_customer_removes_all_their_bookings(self):
+        base = {
+            "destination": "Dubai",
+            "departure_date": "2026-09-10",
+            "return_date": "",
+            "trip_type": "one-way",
+            "price_per_traveler": "100",
+            "travelers[0][full_name]": "Sameer Adam",
+        }
+        for i in range(2):
+            data = dict(base)
+            data["customer_name"] = "Sameer Adam"
+            data["customer_phone"] = "+234 111"
+            data["customer_email"] = "sameer@example.com"
+            resp = self.client.post("/bookings/add", data=data,
+                                    follow_redirects=True)
+            self.assertIn(b"created successfully", resp.data)
+
+        # A different customer must NOT be affected.
+        other = dict(base)
+        other["customer_name"] = "Nadia Bello"
+        other["customer_phone"] = "+234 222"
+        other["customer_email"] = "nadia@example.com"
+        self.client.post("/bookings/add", data=other, follow_redirects=True)
+
+        resp = self.client.get("/customers")
+        self.assertIn(b"Sameer Adam", resp.data)
+        self.assertIn(b"Nadia Bello", resp.data)
+
+        # Delete Sameer -> both of his bookings disappear, Nadia stays.
+        resp = self.client.post("/customers/delete", data={
+            "customer_name": "Sameer Adam",
+            "customer_phone": "+234 111",
+            "customer_email": "sameer@example.com",
+        }, follow_redirects=True)
+        self.assertIn(b"Sameer Adam", resp.data)
+        self.assertIn(b"2 bookings", resp.data)
+
+        resp = self.client.get("/customers")
+        self.assertNotIn(b"Sameer Adam", resp.data)
+        self.assertIn(b"Nadia Bello", resp.data)
+
+        resp = self.client.post("/customers/delete", data={
+            "customer_name": "Nadia Bello",
+            "customer_phone": "+234 222",
+            "customer_email": "nadia@example.com",
+        }, follow_redirects=True)
+        self.assertIn(b"Nadia Bello", resp.data)
+        self.assertIn(b"1 booking", resp.data)
+
+        resp = self.client.get("/bookings")
+        self.assertIn(b"No bookings yet", resp.data)
+
     # ---- authentication (single demo account; registration disabled) ------
     def test_register_disabled(self):
         resp = self.client.get("/register")

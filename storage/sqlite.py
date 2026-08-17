@@ -354,6 +354,29 @@ class SqliteStorage(BookingStorage):
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def delete_customer(self, customer_name, customer_phone,
+                        customer_email) -> int:
+        with self._connect() as conn:
+            cursor = conn.execute(
+                "SELECT id FROM bookings WHERE customer_name = ? "
+                "AND customer_phone = ? AND customer_email = ?",
+                (customer_name, customer_phone or "",
+                 customer_email or ""),
+            )
+            booking_ids = [row["id"] for row in cursor.fetchall()]
+            if not booking_ids:
+                return 0
+            placeholders = ",".join("?" * len(booking_ids))
+            conn.execute(
+                f"DELETE FROM travelers WHERE booking_id IN ({placeholders})",
+                booking_ids,
+            )
+            conn.execute(
+                f"DELETE FROM bookings WHERE id IN ({placeholders})",
+                booking_ids,
+            )
+        return len(booking_ids)
+
     # -- authentication ------------------------------------------------------
     @staticmethod
     def _row_to_user(row) -> User:

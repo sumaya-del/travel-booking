@@ -27,6 +27,7 @@
           <th class="text-center">Bookings</th>
           <th class="text-end">Total Spent</th>
           <th>Last Booking</th>
+          <th class="text-end">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -38,6 +39,17 @@
           <td class="text-center">{{ customer.booking_count }}</td>
           <td class="text-end fw-semibold">{{ customer.total_spent|currency }}</td>
           <td class="text-secondary">{{ customer.last_booking[:10] if customer.last_booking else '—' }}</td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('customers.delete_customer') }}" class="d-inline"
+                  onsubmit="return confirm('Delete customer {{ customer.customer_name|js_str }} and all their {{ customer.booking_count }} booking{{ 's' if customer.booking_count != 1 }}? This cannot be undone.');">
+              <input type="hidden" name="customer_name" value="{{ customer.customer_name }}">
+              <input type="hidden" name="customer_phone" value="{{ customer.customer_phone or '' }}">
+              <input type="hidden" name="customer_email" value="{{ customer.customer_email or '' }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete customer and all their bookings">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </td>
         </tr>
         {% endfor %}
       </tbody>

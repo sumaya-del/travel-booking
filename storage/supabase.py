@@ -367,6 +367,29 @@ class SupabaseStorage(BookingStorage):
 
         return sorted(grouped.values(), key=lambda c: c["customer_name"].lower())
 
+    @_translate_error
+    def delete_customer(self, customer_name, customer_phone,
+                        customer_email) -> int:
+        rows = (
+            self.client.table("bookings")
+            .select("id")
+            .eq("customer_name", customer_name)
+            .eq("customer_phone", customer_phone or "")
+            .eq("customer_email", customer_email or "")
+            .execute()
+            .data
+        )
+        booking_ids = [row["id"] for row in rows]
+        if not booking_ids:
+            return 0
+        self.client.table("travelers").delete().in_(
+            "booking_id", booking_ids
+        ).execute()
+        self.client.table("bookings").delete().in_(
+            "id", booking_ids
+        ).execute()
+        return len(booking_ids)
+
     # ------------------------------------------------------------------ #
     # authentication                                                      #
     # ------------------------------------------------------------------ #

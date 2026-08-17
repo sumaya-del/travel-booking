@@ -221,25 +221,6 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Delete confirmation modal                                           */
-  /* ------------------------------------------------------------------ */
-  function initDeleteModals() {
-    const buttons = document.querySelectorAll('button[data-booking-id]');
-    buttons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        const id = button.dataset.bookingId;
-        const ref = button.dataset.bookingRef;
-        if (ref) {
-          const label = document.querySelector('.booking-ref-label');
-          if (label) label.textContent = ref;
-        }
-        const form = document.querySelector('.delete-booking-form');
-        if (form && id) form.setAttribute('action', '/bookings/' + id + '/delete');
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------ */
   /* Mobile sidebar toggle                                               */
   /* ------------------------------------------------------------------ */
   function initSidebarToggle() {
@@ -296,7 +277,6 @@
   /* ------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', function () {
     initTooltips();
-    initDeleteModals();
     initBookingForm();
     initSidebarToggle();
     initPwa();
